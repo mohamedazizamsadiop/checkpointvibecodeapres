@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Composant Carte de Prix</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.pricing-wrapper {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+}
+
+.pricing {
+    width: 320px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    padding: 25px;
+    text-align: center;
+    transition: transform 0.3s ease;
+    position: relative;
+}
+
+.pricing:hover {
+    transform: translateY(-8px);
+}
+
+.pricing.featured {
+    border: 2px solid #4e73df;
+}
+
+.pricing .badge {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4e73df;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.price {
+    font-size: 26px;
+    color: #1cc88a;
+    margin-bottom: 20px;
+}
+
+.features {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 20px;
+}
+
+.features li {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.btn {
+    background: #4e73df;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s ease;
+}
+
+.btn:hover {
+    background: #2e59d9;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script>
+/**
+ * Composant Carte personnalisable
+ * @param {Object} options - Options de personnalisation
+ * @param {string} options.titre - Titre de la carte
+ * @param {string} options.prix - Prix affiché
+ * @param {string[]} options.caracteristiques - Liste des caractéristiques
+ * @param {string} [options.bouton] - Texte du bouton (défaut: "Démarrer l'essai")
+ * @param {string} [options.couleurPrix] - Couleur du prix (défaut: "#1cc88a")
+ * @param {string} [options.couleurBouton] - Couleur du bouton (défaut: "#4e73df")
+ * @param {boolean} [options.featured] - Carte mise en avant (défaut: false)
+ * @param {string} [options.badge] - Badge optionnel (ex: "Populaire")
+ * @param {function} [options.onClick] - Callback au clic du bouton
+ */
+function Carte(options) {
+    const {
+        titre,
+        prix,
+        caracteristiques,
+        bouton = "Démarrer l'essai",
+        couleurPrix = "#1cc88a",
+        couleurBouton = "#4e73df",
+        featured = false,
+        badge = null,
+        onClick = () => alert("Essai démarré avec succès !")
+    } = options;
+
+    const id = 'carte-' + Math.random().toString(36).slice(2);
+    window[id] = onClick;
+
+    const featuredClass = featured ? ' featured' : '';
+    const badgeHtml = badge ? `<span class="badge">${badge}</span>` : '';
+
+    return `
+    <div class="pricing${featuredClass}">
+        ${badgeHtml}
+        <h2 class="title">${titre}</h2>
+        <p class="price" style="color: ${couleurPrix}">${prix}</p>
+        <ul class="features">
+            ${caracteristiques.map(item => `<li>${item}</li>`).join('')}
+        </ul>
+        <button class="btn" style="background: ${couleurBouton}" onclick="window['${id}']()">${bouton}</button>
+    </div>
+    `;
+}
+
+// Exemple d'utilisation - plusieurs cartes personnalisées
+document.getElementById("app").innerHTML = `
+    <div class="pricing-wrapper">
+        ${Carte({
+            titre: "Forfait de base",
+            prix: "9,99 $/mois",
+            caracteristiques: ["1 Go de stockage", "Assistance de base", "Toutes les fonctionnalités principales"]
+        })}
+        ${Carte({
+            titre: "Forfait Pro",
+            prix: "19,99 $/mois",
+            caracteristiques: ["10 Go de stockage", "Support prioritaire", "Analytics avancés", "Export illimité"],
+            bouton: "Choisir Pro",
+            couleurPrix: "#4e73df",
+            featured: true,
+            badge: "Populaire"
+        })}
+        ${Carte({
+            titre: "Forfait Entreprise",
+            prix: "Sur mesure",
+            caracteristiques: ["Stockage illimité", "Dédicace", "SLA garanti", "Formation"],
+            bouton: "Nous contacter",
+            couleurPrix: "#1cc88a",
+            couleurBouton: "#1cc88a",
+            onClick: () => alert("Un commercial vous contactera !")
+        })}
+    </div>
+`;
+</script>
+
+</body>
+</html>
